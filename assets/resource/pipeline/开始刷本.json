@@ -3,14 +3,14 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1796172275840,
+            "lastSyncTime": 1796256111459,
             "isModifiedExternally": false,
             "isDeleted": false,
             "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\开始刷本.json",
             "savedViewport": {
-                "x": -1295,
-                "y": 719,
-                "zoom": 0.36
+                "x": -3346,
+                "y": 1108,
+                "zoom": 0.67
             },
             "filename": "开始刷本",
             "version": "v2.1.1"
@@ -301,8 +301,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6137,
-                "y": -748
+                "x": 6189,
+                "y": -722
             }
         }
     },
@@ -341,8 +341,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 6490,
-                "y": -1265
+                "x": 6614,
+                "y": -1121
             }
         }
     },
@@ -423,8 +423,8 @@
         },
         "post_delay": 2000,
         "next": [
-            "[JumpBack]寻找神兵试炼关卡_第二次",
-            "是否位于神兵试炼界面"
+            "是否位于神兵试炼界面",
+            "[JumpBack]寻找神兵试炼关卡_第二次"
         ],
         "$__mpe_code": {
             "position": {
@@ -1239,8 +1239,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6165,
-                "y": -1381
+                "x": 6371,
+                "y": -1389
             }
         }
     },
@@ -1606,8 +1606,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 5006,
-                "y": -1554
+                "x": 5477,
+                "y": -2175
             }
         }
     },
@@ -1629,8 +1629,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 5489,
-                "y": -1714
+                "x": 5478,
+                "y": -1821
             }
         }
     },
@@ -1699,8 +1699,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 5822,
-                "y": -1655
+                "x": 5825,
+                "y": -1768
             }
         }
     },
@@ -1720,8 +1720,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 6131,
-                "y": -1715
+                "x": 6176,
+                "y": -1822
             }
         }
     },
@@ -1765,8 +1765,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 6078,
-                "y": -1490
+                "x": 6076,
+                "y": -1547
             }
         }
     },

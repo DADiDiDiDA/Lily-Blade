@@ -3,14 +3,14 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1795133685825,
+            "lastSyncTime": 1796343537077,
             "isModifiedExternally": false,
             "isDeleted": false,
             "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\返回主界面.json",
             "savedViewport": {
-                "x": 223,
-                "y": 445,
-                "zoom": 0.49
+                "x": 120,
+                "y": 575,
+                "zoom": 0.58
             },
             "filename": "返回主界面",
             "version": "v2.1.1"
@@ -156,6 +156,31 @@
         "$__mpe_code": {
             "position": {
                 "x": -104,
+                "y": -125
+            }
+        }
+    },
+    "文件下载失败": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    414,
+                    311,
+                    441,
+                    71
+                ],
+                "expected": [
+                    "下载失败"
+                ]
+            }
+        },
+        "next": [
+            "重试文件下载"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 666,
                 "y": -125
             }
         }
@@ -306,7 +331,8 @@
             "点击进入游戏",
             "[JumpBack]尝试解决未知错误",
             "是不是有服务器维护提示",
-            "[JumpBack]文件下载失败"
+            "[JumpBack]文件下载失败",
+            "[JumpBack]关闭未加载出的公告"
         ],
         "$__mpe_code": {
             "position": {
@@ -340,6 +366,32 @@
             "position": {
                 "x": 2689,
                 "y": 4
+            }
+        }
+    },
+    "重试文件下载": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    751,
+                    438,
+                    106,
+                    57
+                ],
+                "expected": [
+                    "重试"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 2000,
+        "$__mpe_code": {
+            "position": {
+                "x": 1027,
+                "y": 70
             }
         }
     },
@@ -433,43 +485,18 @@
             }
         }
     },
-    "文件下载失败": {
+    "关闭未加载出的公告": {
         "recognition": {
-            "type": "OCR",
+            "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    414,
-                    311,
-                    441,
-                    71
+                    1224,
+                    8,
+                    49,
+                    51
                 ],
-                "expected": [
-                    "下载失败"
-                ]
-            }
-        },
-        "next": [
-            "重试文件下载"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 666,
-                "y": -125
-            }
-        }
-    },
-    "重试文件下载": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    751,
-                    438,
-                    106,
-                    57
-                ],
-                "expected": [
-                    "重试"
+                "template": [
+                    "白色叉号.png"
                 ]
             }
         },
@@ -479,8 +506,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 1027,
-                "y": 70
+                "x": 765,
+                "y": -561
             }
         }
     }
