@@ -29,6 +29,8 @@ import ctypes
 import zipfile
 import datetime
 import subprocess
+import signal
+import threading
 
 try:
     import psutil
@@ -73,6 +75,8 @@ DEBUG_LOG = os.path.join(LOG_DIR, "pretask_debug.log")
 OCR_TMP = os.path.join(LOG_DIR, "ocr_tmp.png")
 RUN_LOG = os.path.join(LOG_DIR, "pretask_run.log")
 RUN_PID_FILE = os.path.join(LOG_DIR, "pretask.pid")
+STOP_FILE = os.path.join(LOG_DIR, "pretask.stop")
+TAKEOVER_GRACE = 8                # 等待旧 pretask 优雅退出的秒数，超时才硬杀
 
 OCR_SCALE = 2                     # OCR 前放大倍数，放大后中文识别更完整
 TAPTAP_PROCESS = "TapTap.exe"
@@ -125,26 +129,91 @@ def _is_script_pid(pid, script_name):
         return False
 
 
+def _stop_target_pid():
+    """读取接管请求文件里记录的新 pretask pid（0 = 无请求）。"""
+    try:
+        with open(STOP_FILE, "r", encoding="utf-8") as f:
+            return int((f.read() or "0").strip() or 0)
+    except Exception:
+        return 0
+
+
+def start_stop_watcher():
+    """后台监视线程：命中新一轮 pretask 的接管请求时优雅退出。
+
+    terminate()/kill 属于硬杀，atexit / finally 都不会执行；因此接管方先写
+    pretask.stop 并等待本进程自行退出（释放 pid 锁、还原窗口置顶、补 END 日志），
+    超时才硬杀。本线程每秒检查一次，命中后完成清理再退出。"""
+
+    def _worker():
+        me = os.getpid()
+        while True:
+            pid = _stop_target_pid()
+            if pid and pid != me:
+                log(f"🛑 收到新一轮 pretask（pid={pid}）的接管请求，优雅退出")
+                try:
+                    release_launch_pid()
+                except Exception:
+                    pass
+                try:
+                    release_taptap_topmost()
+                except Exception:
+                    pass
+                try:
+                    ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    with open(DEBUG_LOG, "a", encoding="utf-8") as f:
+                        f.write(f"[{ts}] END code=0 (takeover by pid={pid}) "
+                                f"elapsed={time.monotonic() - T_START:.0f}s\n")
+                except Exception:
+                    pass
+                os._exit(0)
+            time.sleep(1.0)
+
+    t = threading.Thread(target=_worker, name="pretask-stop-watcher", daemon=True)
+    t.start()
+    return t
+
 def reset_stale_launch():
     """单实例：结束上一次残留的本脚本进程（例如 MFA 停止任务时未被终止的旧 pretask）。"""
+    try:
+        # 清理上次异常残留的接管请求文件，避免误触发本次的优雅退出
+        if os.path.isfile(STOP_FILE):
+            os.remove(STOP_FILE)
+    except Exception:
+        pass
     try:
         old = 0
         if os.path.isfile(RUN_PID_FILE):
             with open(RUN_PID_FILE, "r", encoding="utf-8") as f:
                 old = int((f.read() or "0").strip() or 0)
         if old and old != os.getpid() and _is_script_pid(old, "launch_taptap_lily_blade.py"):
-            log(f"ℹ️ 发现残留的旧 pretask 进程 pid={old}，结束它以接管本次运行")
+            log(f"ℹ️ 发现残留的旧 pretask 进程 pid={old}，先请求其优雅退出再接管")
             try:
-                p = psutil.Process(old)
-                p.terminate()
-                try:
-                    p.wait(timeout=3)
-                except Exception:
-                    pass
-                if _is_script_pid(old, "launch_taptap_lily_blade.py"):
-                    p.kill()
+                # 写接管请求：旧进程的后台监视线程会在 ≤2s 内完成清理并自行退出
+                with open(STOP_FILE, "w", encoding="utf-8") as f:
+                    f.write(str(os.getpid()))
             except Exception:
                 pass
+            deadline = time.time() + TAKEOVER_GRACE
+            alive = True
+            while time.time() < deadline:
+                if not _is_script_pid(old, "launch_taptap_lily_blade.py"):
+                    alive = False
+                    break
+                time.sleep(0.5)
+            if alive:
+                log(f"ℹ️ 旧 pretask {TAKEOVER_GRACE}s 内未优雅退出，强制结束")
+                try:
+                    p = psutil.Process(old)
+                    p.terminate()
+                    try:
+                        p.wait(timeout=3)
+                    except Exception:
+                        pass
+                    if _is_script_pid(old, "launch_taptap_lily_blade.py"):
+                        p.kill()
+                except Exception:
+                    pass
     except Exception:
         pass
     try:
@@ -152,7 +221,11 @@ def reset_stale_launch():
             f.write(str(os.getpid()))
     except Exception:
         pass
-
+    try:
+        if os.path.isfile(STOP_FILE):
+            os.remove(STOP_FILE)
+    except Exception:
+        pass
 
 def release_launch_pid():
     try:
@@ -1049,11 +1122,27 @@ def _log_exit(*_a):
 
 if __name__ == "__main__":
     import atexit
+    import signal
+
+    def _signal_exit(signum, frame):
+        raise KeyboardInterrupt
+
+    # Ctrl+C / CTRL_BREAK / 终止信号统一转为 KeyboardInterrupt，走下面的优雅退出
+    for _sig_name in ("SIGINT", "SIGBREAK", "SIGTERM"):
+        try:
+            signal.signal(getattr(signal, _sig_name), _signal_exit)
+        except Exception:
+            pass
+
     atexit.register(_log_exit)
     atexit.register(release_launch_pid)
     reset_stale_launch()
+    start_stop_watcher()
     try:
         code = main()
+    except KeyboardInterrupt:
+        log("⚠️ 收到中断信号（Ctrl+C / 接管），优雅退出")
+        code = 130
     except Exception:
         import traceback
         try:
@@ -1064,8 +1153,4 @@ if __name__ == "__main__":
         dump_failure("脚本抛出未捕获异常")
         code = 2
     _EXIT_CODE = code
-    try:
-        release_taptap_topmost()
-    except Exception:
-        pass
     sys.exit(code)
