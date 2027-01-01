@@ -96,6 +96,7 @@ CLICK_VERIFY_TIMEOUT = 12         # 每次点击后观察多久判定是否生�
 POLL_INTERVAL = 3                 # 主循环轮询间隔
 POLL_SLOW_INTERVAL = 6            # 长时间等待（例如更新下载中）的轮询间隔
 PROGRESS_LOG_INTERVAL = 30        # 进度日志间隔
+TAPTAP_LOST_RECOVER = 20          # TapTap 窗口持续消失多久后尝试重新拉起
 TOTAL_BUDGET = 25 * 60            # 整次运行硬上限（MFA pretask 本身没有超时）
 LOG_RETENTION_DAYS = 7
 
@@ -242,6 +243,7 @@ def find_taptap_exe():
 
     返回 (exe_path|None, 说明)。
     """
+    fallback_note = ""
     if os.path.isfile(TAPTAP_LNK):
         targets = _lnk_targets(TAPTAP_LNK)
         for t in targets:
@@ -249,8 +251,10 @@ def find_taptap_exe():
                 return t, f"快捷方式 {os.path.basename(TAPTAP_LNK)}"
             if os.path.isdir(t) and os.path.isfile(os.path.join(t, "TapTap.exe")):
                 return os.path.join(t, "TapTap.exe"), f"快捷方式 {os.path.basename(TAPTAP_LNK)}"
-        return None, (
-            f"快捷方式 {TAPTAP_LNK} 指向的目标在本机不存在: " + "; ".join(targets or ["(未解析出)"]))
+        # 快捷方式指向的目标在本机不存在（常见于换设备）：不直接失败，
+        # 继续从注册表 / 常见安装路径自动定位；冷启动时将绕过失效 lnk 直接启动 exe
+        fallback_note = (f"快捷方式指向的目标不存在（{'; '.join(targets or ['(未解析出)'])}），"
+                         "已降级自动定位；")
 
     candidates = []
     candidates.extend(_reg_taptap_paths())
@@ -267,9 +271,9 @@ def find_taptap_exe():
             continue
     for c in candidates:
         if c and os.path.isfile(c):
-            return c, "自动定位"
+            return c, fallback_note + "自动定位"
     return None, (
-        "无法自动定位 TapTap.exe。请右键你电脑上的 TapTap 启动程序 → 创建快捷方式，\n"
+        fallback_note + "无法自动定位 TapTap.exe。请右键你电脑上的 TapTap 启动程序 → 创建快捷方式，\n"
         f"把快捷方式移动/重命名到脚本目录并命名为 {os.path.basename(TAPTAP_LNK)}")
 
 
@@ -685,12 +689,17 @@ def ensure_taptap_window(timeout=TAPTAP_WAIT_TIMEOUT):
 
     def do_launch():
         try:
-            if os.path.isfile(TAPTAP_LNK):
+            lnk_ok = (os.path.isfile(TAPTAP_LNK)
+                      and any((os.path.isfile(t) or os.path.isdir(t))
+                              for t in _lnk_targets(TAPTAP_LNK)))
+            if lnk_ok:
                 # 通过 explorer.exe 打开快捷方式，等效用户双击：
                 # TapTap 对非 Shell 父进程直接启动会静默退出（code=0，不写日志）
                 subprocess.Popen(["explorer.exe", TAPTAP_LNK], close_fds=True)
             else:
-                subprocess.Popen([exe], cwd=os.path.dirname(exe), close_fds=True)
+                # 快捷方式失效时的兜底：同样经 explorer 启动 exe，
+                # 避免 TapTap 对非 Shell 父进程直接启动静默退出
+                subprocess.Popen(["explorer.exe", exe], close_fds=True)
             return True
         except Exception as e:
             log(f"❌ 启动 TapTap 失败: {e}")
@@ -729,7 +738,12 @@ def click_library(win):
     while time.time() - start < LIBRARY_TIMEOUT:
         win = get_taptap_window() or win
         activate_taptap(win)
-        img = pyautogui.screenshot()
+        try:
+            img = pyautogui.screenshot()
+        except Exception as e:
+            log(f"⚠️ 截图失败: {e}")
+            time.sleep(POLL_INTERVAL)
+            continue
         lines = ocr_image(img, nav_box(win))
         ln = find_text_line(lines, TEXT_LIBRARY, exact=True, max_len=8)
         if ln:
@@ -754,7 +768,12 @@ def click_game_in_sidebar(win):
     while time.time() - start < GAME_ITEM_TIMEOUT:
         win = get_taptap_window() or win
         activate_taptap(win)
-        img = pyautogui.screenshot()
+        try:
+            img = pyautogui.screenshot()
+        except Exception as e:
+            log(f"⚠️ 截图失败: {e}")
+            time.sleep(POLL_INTERVAL)
+            continue
         lines = ocr_image(img, sidebar_box(win))
         ln = find_text_line(lines, TEXT_GAME_ITEM, max_len=40,
                             exclude=("迷途", "搜索"))
@@ -798,6 +817,7 @@ def wait_page_and_click_start(win):
     start = time.time()
     last = 0
     last_busy = ""
+    win_lost_since = None
     while time.time() - start < min(START_WAIT_TIMEOUT, max(1, budget_left())):
         if get_game_window() or process_running(GAME_PROCESS):
             log("✅ 游戏已开始运行，无需再点击「开始游戏」")
@@ -805,11 +825,41 @@ def wait_page_and_click_start(win):
             return True
         win = get_taptap_window() or win
         if not win:
-            log("⚠️ TapTap 窗口暂时缺失，等待恢复...")
+            now = time.time()
+            if win_lost_since is None:
+                win_lost_since = now
+                log("⚠️ TapTap 窗口不见了，等待重新出现...")
+                time.sleep(POLL_INTERVAL)
+                continue
+            if now - win_lost_since < TAPTAP_LOST_RECOVER:
+                time.sleep(POLL_INTERVAL)
+                continue
+            # 窗口持续消失（被关闭/崩溃）：重新拉起 TapTap 并回到游戏详情页，
+            # 而不是无日志地空等到 START_WAIT_TIMEOUT
+            log(f"⚠️ TapTap 窗口已消失 {int(now - win_lost_since)}s，尝试重新拉起...")
+            restored = ensure_taptap_window(timeout=60)
+            if not restored:
+                log("⛔ 重新拉起 TapTap 失败")
+                return False
+            log("🔄 TapTap 已重新拉起，重新进入游戏库 → 铃兰之剑...")
+            activate_taptap(restored)
+            time.sleep(1.5)
+            if not click_library(restored) or not click_game_in_sidebar(restored):
+                log("⛔ 重新拉起后未能回到游戏详情页")
+                return False
+            win = restored
+            win_lost_since = None
+            last_busy = ""
+            time.sleep(1.0)
+            continue
+        win_lost_since = None
+        activate_taptap(win)
+        try:
+            img = pyautogui.screenshot()
+        except Exception as e:
+            log(f"⚠️ 截图失败: {e}")
             time.sleep(POLL_INTERVAL)
             continue
-        activate_taptap(win)
-        img = pyautogui.screenshot()
         kind, ln = parse_start_button(ocr_image(img, start_button_box(win)))
         if kind == "start":
             x, y = line_center(ln)
@@ -831,27 +881,50 @@ def wait_page_and_click_start(win):
 
 
 def click_start_and_verify(pos, win):
-    """点击「开始游戏」后验证是否生效（游戏进程出现或 TapTap 按钮消失）；未生效则重新定位重试。"""
+    """点击「开始游戏」后验证是否生效：必须检测到游戏进程/窗口，或按钮离开「开始游戏」状态。
+    TapTap 窗口消失不直接判为生效；未生效则重新定位再点（窗口缺失时先尝试拉起恢复）。"""
     for attempt in range(1, CLICK_VERIFY_ATTEMPTS + 1):
-        start = time.time()
-        while time.time() - start < CLICK_VERIFY_TIMEOUT:
+        t_click = time.time()
+        last_ocr = t_click
+        while time.time() - t_click < CLICK_VERIFY_TIMEOUT:
             if get_game_window() or process_running(GAME_PROCESS):
                 log("✅ 已检测到游戏进程/窗口，点击生效")
                 return True
-            time.sleep(1)
+            now = time.time()
+            w = get_taptap_window()
+            if w and now - last_ocr >= 2:
+                last_ocr = now
+                activate_taptap(w)
+                try:
+                    img = pyautogui.screenshot()
+                    kind, _ = parse_start_button(ocr_image(img, start_button_box(w)))
+                except Exception as e:
+                    log(f"⚠️ 验证截图失败: {e}")
+                    kind = "start"
+                if kind != "start":
+                    log("✅ 点击已生效：「开始游戏」按钮已离开就绪状态")
+                    return True
+            time.sleep(0.5)
         log(f"⚠️ 第 {attempt} 次点击「开始游戏」后 {CLICK_VERIFY_TIMEOUT}s 内未检测到游戏，重新定位...")
         if attempt >= CLICK_VERIFY_ATTEMPTS:
             break
         time.sleep(2)
-        win = get_taptap_window() or win
+        win = get_taptap_window()
         if not win:
-            log("⚠️ TapTap 窗口消失，可能正在启动游戏，继续等待...")
-            return True
+            log("⚠️ TapTap 窗口消失，尝试重新拉起后再确认...")
+            win = ensure_taptap_window(timeout=45)
+            if not win:
+                log("⛔ TapTap 未能恢复")
+                return False
         activate_taptap(win)
-        img = pyautogui.screenshot()
+        try:
+            img = pyautogui.screenshot()
+        except Exception as e:
+            log(f"⚠️ 截图失败: {e}")
+            continue
         kind, ln = parse_start_button(ocr_image(img, start_button_box(win)))
         if kind != "start":
-            log("ℹ️ 「开始游戏」按钮已消失，视为已触发启动")
+            log("✅ 点击已生效：「开始游戏」按钮已离开就绪状态")
             return True
         x, y = line_center(ln)
         log(f"🎯 重新点击「开始游戏」@ {(x, y)}")
