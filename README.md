@@ -3,11 +3,11 @@
 [![Release](https://img.shields.io/github/v/release/DADiDiDiDA/Lily-Blade?label=release)](https://github.com/DADiDiDiDA/Lily-Blade/releases/latest)
 [![License](https://img.shields.io/github/license/DADiDiDiDA/Lily-Blade?label=license)](LICENSE)
 [![MaaFramework](https://img.shields.io/badge/framework-MaaFramework-blueviolet)](https://github.com/MaaXYZ/MaaFramework)
-![Platform](https://img.shields.io/badge/platform-Android%20(ADB)-3ddc84)
+![Platform](https://img.shields.io/badge/platform-Windows%20%2B%20Android-3ddc84)
 
 > 个人自用存档：基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 把《铃兰之剑：为这和平的世界》的日常任务自动化。
 > 任务逻辑都写在 `assets/` 里，欢迎直接 copy 改造，无需询问，也无需另行告知。
-> 仅在 MuMu 模拟器上测试过。
+> 模拟器仅在 MuMu 模拟器上测试过；PC 端已配置 Win32 控制器。
 
 ## 它能做什么
 
@@ -38,8 +38,11 @@
 
 ## 使用前准备
 
-- **控制器**：安卓端（ADB），`display_short_side: 720`
+- **控制器**（二选一，默认 **桌面端（Windows）**）：
+    - 桌面端（Windows），匹配窗口标题含「铃兰之剑」或「Sword of Convallaria」、类名为 `UnityWndClass` 的客户端窗口；连接方式与其它 PC 项目一致（`PrintWindow` 截图、`Seize` 鼠键）
+    - 安卓端（ADB），`display_short_side: 720`
 - **模拟器**：MuMu 模拟器，分辨率建议 **1920 × 1080**
+- **PC 端注意**：请先将「🎮 登录游戏」的选项「选择是否启动游戏」改为 **不启动游戏（游戏已在后台）** 并手动启动游戏——默认的「启动游戏」走安卓 `StartApp`，不适用于 Win32 控制器；现有图像模板按安卓端截取，PC 端若窗口分辨率 / 布局不同可能需要自行补图或调整
 
 ## 安装与运行
 

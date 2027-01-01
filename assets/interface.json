@@ -8,6 +8,19 @@
     "version": "1.5.7",
     "controller": [
         {
+            "name": "桌面端",
+            "type": "Win32",
+            "win32": {
+                "class_regex": "UnityWndClass",
+                "window_regex": "^.*(铃兰之剑|Sword of Convallaria).*$",
+                "screencap": "PrintWindow",
+                "mouse": "Seize",
+                "keyboard": "Seize"
+            },
+            "label": "桌面端（Windows）",
+            "description": "连接窗口标题包含「铃兰之剑」或「Sword of Convallaria」的桌面客户端窗口（类名 UnityWndClass），PrintWindow 截图、Seize 鼠键"
+        },
+        {
             "name": "安卓端",
             "type": "Adb",
             "display_short_side": 720,
