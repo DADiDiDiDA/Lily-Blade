@@ -28,6 +28,16 @@
             "description": "通过 ADB 连接安卓模拟器或真机，推荐 MuMu 模拟器（分辨率 1920 × 1080）"
         }
     ],
+    "pretask": {
+        "exec": "C:\\Windows\\System32\\cmd.exe",
+        "args": [
+            "/c",
+            "..\\agent\\run_pretask.cmd"
+        ],
+        "controller": [
+            "桌面端"
+        ]
+    },
     "resource": [
         {
             "name": "官服",

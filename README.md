@@ -42,7 +42,25 @@
     - 桌面端（Windows），匹配窗口标题含「铃兰之剑」或「Sword of Convallaria」、类名为 `UnityWndClass` 的客户端窗口；连接方式与其它 PC 项目一致（`PrintWindow` 截图、`Seize` 鼠键）
     - 安卓端（ADB），`display_short_side: 720`
 - **模拟器**：MuMu 模拟器，分辨率建议 **1920 × 1080**
-- **PC 端注意**：请先将「🎮 登录游戏」的选项「选择是否启动游戏」改为 **不启动游戏（游戏已在后台）** 并手动启动游戏——默认的「启动游戏」走安卓 `StartApp`，不适用于 Win32 控制器；现有图像模板按安卓端截取，PC 端若窗口分辨率 / 布局不同可能需要自行补图或调整
+- **PC 端注意**：请先将「🎮 登录游戏」的选项「选择是否启动游戏」改为 **不启动游戏（游戏已在后台）**；默认的「启动游戏」走安卓 `StartApp`，不适用于 Win32 控制器。游戏由下方 pretask 自动启动。现有图像模板按安卓端截取，PC 端若窗口分辨率 / 布局不同可能需要自行补图或调整
+
+### PC 端 TapTap 自动启动（pretask）
+
+选择 **桌面端（Windows）** 控制器时，运行任务前会自动执行 `pretask` 脚本（`assets/resource/agent/`）；安卓端等非 Win32 控制器不会触发（`interface.json` 的 `pretask.controller` 限定「桌面端」，脚本另按 MFA 注入的 `PI_CONTROLLER` 控制器类型兜底校验，非 Win32 直接跳过并以退出码 0 结束）：
+
+1. 游戏已在运行则直接跳过，不打扰当前游戏
+2. 否则激活 TapTap（未运行则启动）；优先使用同目录 `taptap.lnk`，不存在时自动从注册表 / 常见安装路径定位 `TapTap.exe`
+3. OCR 点击顶部「游戏库」导航
+4. OCR 在左侧边栏定位并点击「铃兰之剑」条目
+5. OCR 定位「开始游戏」按钮并点击；若显示「更新 / 下载 / 安装」，等待其变为「开始游戏」再点
+6. 等待游戏进程 `SoC.exe` 与游戏窗口（类名 `UnityWndClass`、标题含「铃兰之剑」或「Sword of Convallaria」）出现后结束预处理
+
+使用要求：
+
+- 安装 **Python 3** 并加入系统 PATH，安装依赖：`pip install psutil pyautogui opencv-python numpy pillow`
+- OCR 使用 Windows 自带 `Windows.Media.Ocr`（中文版 Windows 默认带中文识别语言），无需额外安装 OCR 库
+- 识别区域按 TapTap 窗口矩形相对计算，窗口移动 / 缩放不影响；若需绑定到指定快捷方式，可右键 TapTap 启动程序创建快捷方式，放到 `assets/resource/agent/` 并命名为 `taptap.lnk`（本机路径，不入库）
+- 运行日志在 `assets/resource/agent/__pycache__/pretask_run.log`，失败时会在同目录打包现场截图与日志为 `pretask_fail_*.zip`
 
 ## 安装与运行
 
@@ -64,11 +82,12 @@
 
 ```text
 assets/
-├── interface.json      # 任务、选项与控制器定义（Project Interface V2）
+├── interface.json      # 任务、选项、控制器与 pretask 定义（Project Interface V2）
 └── resource/
     ├── pipeline/       # 任务流水线
     ├── image/          # 图像模板
-    └── model/          # OCR 等模型
+    ├── model/          # OCR 等模型
+    └── agent/          # PC 端 pretask 脚本（TapTap 启动、OCR 辅助、taptap.lnk）
 agent/                  # Python 自定义动作 / 识别器
 docs/zh_cn/develop/     # 开发与打包说明
 ```
