@@ -3,20 +3,24 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
+            "lastSyncTime": 1798809933542,
+            "isModifiedExternally": false,
+            "isDeleted": false,
+            "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\丰饶之角奖励领取.json",
             "savedViewport": {
-                "x": -1447,
-                "y": -51,
-                "zoom": 0.57
+                "x": -322,
+                "y": 41,
+                "zoom": 0.28
             },
             "filename": "丰饶之角奖励领取",
-            "version": "v2.1.0"
+            "version": "v2.3.0"
         }
     },
     "$__mpe_external_返回主界面开始_丰饶之角奖励领取": {
         "$__mpe_code": {
             "position": {
-                "x": 3884,
-                "y": 1277
+                "x": 3615,
+                "y": 1324
             }
         }
     },
@@ -56,8 +60,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 3413,
-                "y": 445
+                "x": 3572,
+                "y": 218
             }
         }
     },
@@ -97,8 +101,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 3673,
-                "y": 725
+                "x": 3562,
+                "y": 716
             }
         }
     },
@@ -108,8 +112,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 2226,
-                "y": 581
+                "x": 2205,
+                "y": 641
             }
         }
     },
@@ -134,8 +138,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 3712,
-                "y": 435
+                "x": 3895,
+                "y": 280
             }
         }
     },
@@ -160,8 +164,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 4161,
-                "y": 854
+                "x": 3978,
+                "y": 781
             }
         }
     },
@@ -185,10 +189,10 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    23,
-                    148,
-                    95,
-                    387
+                    12,
+                    110,
+                    127,
+                    507
                 ],
                 "expected": [
                     "丰饶"
@@ -242,8 +246,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 3473,
-                "y": 146
+                "x": 3605,
+                "y": -222
             }
         }
     }

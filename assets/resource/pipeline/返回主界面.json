@@ -3,17 +3,17 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1796343537077,
+            "lastSyncTime": 1798809924369,
             "isModifiedExternally": false,
             "isDeleted": false,
             "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\返回主界面.json",
             "savedViewport": {
-                "x": 120,
-                "y": 575,
-                "zoom": 0.58
+                "x": 363,
+                "y": 401,
+                "zoom": 0.42
             },
             "filename": "返回主界面",
-            "version": "v2.1.1"
+            "version": "v2.3.0"
         }
     },
     "$__mpe_anchor_启动游戏一次_返回主界面": {
@@ -35,7 +35,7 @@
             }
         }
     },
-    "关闭公告栏-进入游戏": {
+    "关闭公告栏-进入游戏方式1": {
         "action": {
             "type": "ClickKey",
             "param": {
@@ -55,6 +55,32 @@
             "position": {
                 "x": 1059,
                 "y": -826
+            }
+        }
+    },
+    "关闭未加载出的公告": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1224,
+                    8,
+                    49,
+                    51
+                ],
+                "template": [
+                    "白色叉号.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 2000,
+        "$__mpe_code": {
+            "position": {
+                "x": 762,
+                "y": -707
             }
         }
     },
@@ -79,8 +105,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 1173,
-                "y": -481
+                "x": 917,
+                "y": -427
             }
         }
     },
@@ -137,7 +163,6 @@
         }
     },
     "开始进入游戏": {
-        "post_delay": 2000,
         "next": [
             "需要启动游戏",
             "不需要启动游戏"
@@ -180,8 +205,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 666,
-                "y": -125
+                "x": 690,
+                "y": 24
             }
         }
     },
@@ -200,8 +225,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 1063,
-                "y": -218
+                "x": 953,
+                "y": -184
             }
         }
     },
@@ -253,14 +278,14 @@
                 ]
             }
         },
-        "post_delay": 4000,
         "next": [
-            "关闭公告栏-进入游戏"
+            "关闭公告栏-进入游戏方式2",
+            "关闭公告栏-进入游戏方式1"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 764,
-                "y": -839
+                "x": 681,
+                "y": -1005
             }
         }
     },
@@ -290,8 +315,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 1660,
-                "y": -638
+                "x": 1863,
+                "y": -702
             }
         }
     },
@@ -319,8 +344,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 1455,
-                "y": 313
+                "x": 1953,
+                "y": 524
             }
         }
     },
@@ -390,8 +415,8 @@
         "post_delay": 2000,
         "$__mpe_code": {
             "position": {
-                "x": 1027,
-                "y": 70
+                "x": 993,
+                "y": 47
             }
         }
     },
@@ -430,8 +455,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": -377,
-                "y": -86
+                "x": -604,
+                "y": 441
             }
         }
     },
@@ -441,8 +466,8 @@
         },
         "$__mpe_code": {
             "position": {
-                "x": 123,
-                "y": 382
+                "x": -134,
+                "y": 497
             }
         }
     },
@@ -450,8 +475,8 @@
         "max_hit": 3,
         "$__mpe_code": {
             "position": {
-                "x": -127,
-                "y": 148
+                "x": -167,
+                "y": 188
             }
         }
     },
@@ -485,29 +510,32 @@
             }
         }
     },
-    "关闭未加载出的公告": {
+    "关闭公告栏-进入游戏方式2": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    1224,
-                    8,
-                    49,
-                    51
+                    994,
+                    37,
+                    217,
+                    116
                 ],
                 "template": [
-                    "白色叉号.png"
+                    "公告栏叉号.png"
                 ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "post_delay": 2000,
+        "next": [
+            "点击进入游戏",
+            "确认更新"
+        ],
         "$__mpe_code": {
             "position": {
-                "x": 765,
-                "y": -561
+                "x": 1138,
+                "y": -1142
             }
         }
     }

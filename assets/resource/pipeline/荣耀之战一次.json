@@ -3,20 +3,24 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
+            "lastSyncTime": 1798809925954,
+            "isModifiedExternally": false,
+            "isDeleted": false,
+            "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\荣耀之战一次.json",
             "savedViewport": {
-                "x": -3850,
-                "y": -247,
-                "zoom": 0.57
+                "x": -580,
+                "y": 24,
+                "zoom": 0.24
             },
             "filename": "荣耀之战一次",
-            "version": "v2.1.0"
+            "version": "v2.3.0"
         }
     },
     "$__mpe_external_返回主界面开始_荣耀之战一次": {
         "$__mpe_code": {
             "position": {
-                "x": 6959,
-                "y": 1535
+                "x": 7095,
+                "y": 1814
             }
         }
     },
@@ -62,6 +66,33 @@
             "position": {
                 "x": 4342,
                 "y": 687
+            }
+        }
+    },
+    "开始战斗-荣耀之战-第二次": {
+        "max_hit": 25,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1128,
+                    502,
+                    121,
+                    128
+                ],
+                "expected": [
+                    "开始"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 8000,
+        "$__mpe_code": {
+            "position": {
+                "x": 4701,
+                "y": 857
             }
         }
     },
@@ -129,8 +160,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 2639,
-                "y": 619
+                "x": 2493,
+                "y": 840
             }
         }
     },
@@ -267,6 +298,44 @@
             }
         }
     },
+    "查看有没有待领取奖励-竞技场-第二次": {
+        "max_hit": 25,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    860,
+                    594,
+                    116,
+                    123
+                ],
+                "template": [
+                    "待领取奖励图标.png"
+                ],
+                "threshold": [
+                    0.4
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -52,
+                    31,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 3000,
+        "$__mpe_code": {
+            "position": {
+                "x": 8295,
+                "y": 571
+            }
+        }
+    },
     "检测是否在竞技场界面": {
         "recognition": {
             "type": "OCR",
@@ -380,8 +449,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 2238,
-                "y": 508
+                "x": 2017,
+                "y": 908
             }
         }
     },
@@ -417,8 +486,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 3019,
-                "y": 696
+                "x": 2980,
+                "y": 857
             }
         }
     },
@@ -474,73 +543,8 @@
         "post_delay": 8000,
         "$__mpe_code": {
             "position": {
-                "x": 4287,
-                "y": 1008
-            }
-        }
-    },
-    "开始战斗-荣耀之战-第二次": {
-        "max_hit": 25,
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1128,
-                    502,
-                    121,
-                    128
-                ],
-                "expected": [
-                    "开始"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "post_delay": 8000,
-        "$__mpe_code": {
-            "position": {
-                "x": 4652,
-                "y": 1025
-            }
-        }
-    },
-    "查看有没有待领取奖励-竞技场-第二次": {
-        "max_hit": 25,
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    860,
-                    594,
-                    116,
-                    123
-                ],
-                "template": [
-                    "待领取奖励图标.png"
-                ],
-                "threshold": [
-                    0.4
-                ]
-            }
-        },
-        "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    -52,
-                    31,
-                    0,
-                    0
-                ]
-            }
-        },
-        "post_delay": 3000,
-        "$__mpe_code": {
-            "position": {
-                "x": 8295,
-                "y": 571
+                "x": 4385,
+                "y": 343
             }
         }
     }

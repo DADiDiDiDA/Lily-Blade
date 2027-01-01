@@ -3,17 +3,17 @@
         "$__mpe_code": {
             "prefix": "",
             "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1798596813879,
+            "lastSyncTime": 1798809929121,
             "isModifiedExternally": false,
             "isDeleted": false,
             "filePath": "D:\\Automate\\Git-Maawork\\Lily-Blade\\assets\\resource\\pipeline\\开始刷本.json",
             "savedViewport": {
-                "x": -3224,
-                "y": 1243,
-                "zoom": 0.66
+                "x": -1405,
+                "y": 477,
+                "zoom": 0.3
             },
             "filename": "开始刷本",
-            "version": "v2.1.1"
+            "version": "v2.3.0"
         }
     },
     "$__mpe_external_返回主界面开始_开始刷本": {
