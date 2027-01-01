@@ -681,24 +681,39 @@ def ensure_taptap_window(timeout=TAPTAP_WAIT_TIMEOUT):
         log(f"❌ {source}")
         return None
     log(f"🚀 未检测到 TapTap 窗口，启动（{source}）: {exe}")
-    try:
-        if os.path.isfile(TAPTAP_LNK):
-            # 通过 ShellExecute 打开快捷方式，保留其内置参数与工作目录
-            os.startfile(TAPTAP_LNK)
-        else:
-            subprocess.Popen([exe], cwd=os.path.dirname(exe), close_fds=True)
-    except Exception as e:
-        log(f"❌ 启动 TapTap 失败: {e}")
+    launched = False
+
+    def do_launch():
+        try:
+            if os.path.isfile(TAPTAP_LNK):
+                # 通过 explorer.exe 打开快捷方式，等效用户双击：
+                # TapTap 对非 Shell 父进程直接启动会静默退出（code=0，不写日志）
+                subprocess.Popen(["explorer.exe", TAPTAP_LNK], close_fds=True)
+            else:
+                subprocess.Popen([exe], cwd=os.path.dirname(exe), close_fds=True)
+            return True
+        except Exception as e:
+            log(f"❌ 启动 TapTap 失败: {e}")
+            return False
+
+    launched = do_launch()
+    if not launched:
         return None
     log(f"⏳ 等待 TapTap 窗口出现（超时 {timeout}s）...")
     start = time.time()
     last = 0
+    retried = False
     while time.time() - start < timeout:
         win = get_taptap_window()
         if win:
             log(f"✅ TapTap 窗口已出现: {win['title']} {win['rect']}")
             return win
         elapsed = int(time.time() - start)
+        # 部分环境下首次拉起可能静默退出，若既无窗口也无进程则重试一次
+        if not retried and elapsed >= 20 and not process_running(TAPTAP_PROCESS):
+            log("ℹ️ 首次拉起未形成进程，重试一次")
+            retried = True
+            do_launch()
         if elapsed - last >= 15:
             log(f"⏳ 已等待 {elapsed}s（进程={process_running(TAPTAP_PROCESS)}）")
             last = elapsed
